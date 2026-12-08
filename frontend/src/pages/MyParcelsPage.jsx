@@ -90,9 +90,15 @@ const MyParcelsPage = () => {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h2>My Parcels</h2>
+        <div className="page-header-meta">
+          <h2 className="section-title">My Parcels</h2>
+          <p className="muted">
+            Showing {filteredParcels.length} of {parcels.length} shipment{parcels.length === 1 ? '' : 's'}
+          </p>
+        </div>
+
         <div className="filter-group">
-          <label htmlFor="status-filter">Filter by status:</label>
+          <label htmlFor="status-filter">Status:</label>
           <select
             id="status-filter"
             value={statusFilter}

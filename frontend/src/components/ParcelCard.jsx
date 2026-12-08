@@ -19,7 +19,7 @@ const ParcelCard = ({
   const badgeClass = STATUS_CLASS_MAP[status] || 'badge-booked';
 
   return (
-    <div className="parcel-card">
+    <article className="parcel-card">
       <div className="parcel-card-header">
         <div className="tracking-wrap">
           <strong className="tracking-id">{trackingId}</strong>
@@ -28,38 +28,51 @@ const ParcelCard = ({
         <span className={`status-badge ${badgeClass}`}>{status}</span>
       </div>
 
-      <div className="parcel-card-body">
+      <div className="parcel-details-grid">
         {originHub && (
-          <p>
-            <strong>Origin Hub:</strong> {originHub.name} ({originHub.city})
-          </p>
+          <div className="detail-item detail-full">
+            <span className="detail-label">Origin Hub</span>
+            <span className="detail-value">
+              {originHub.name} ({originHub.city})
+            </span>
+          </div>
         )}
-        <p>
-          <strong>Destination:</strong> {destinationCity}
-        </p>
-        <p>
-          <strong>Weight:</strong> {weightKg} kg
-        </p>
-        <p>
-          <strong>Service:</strong> {serviceType}
-        </p>
-        <p>
-          <strong>Charge:</strong> ₹{charge}
-        </p>
+
+        <div className="detail-item">
+          <span className="detail-label">Destination</span>
+          <span className="detail-value">{destinationCity}</span>
+        </div>
+
+        <div className="detail-item">
+          <span className="detail-label">Weight</span>
+          <span className="detail-value">{weightKg} kg</span>
+        </div>
+
+        <div className="detail-item">
+          <span className="detail-label">Service</span>
+          <span className="detail-value" style={{ textTransform: 'capitalize' }}>
+            {serviceType}
+          </span>
+        </div>
+
+        <div className="detail-item">
+          <span className="detail-label">Total Charge</span>
+          <span className="detail-value detail-charge">₹{charge}</span>
+        </div>
       </div>
 
       {status === 'booked' && (
         <div className="parcel-card-actions">
           <button
             type="button"
-            className="btn btn-danger"
+            className="btn btn-danger-outline"
             onClick={() => onCancel(trackingId)}
           >
-            Cancel
+            Cancel Booking
           </button>
         </div>
       )}
-    </div>
+    </article>
   );
 };
 

@@ -13,7 +13,7 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login, token, role } = useAuth();
+  const { login, token, role, customer } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -55,8 +55,10 @@ const LoginPage = () => {
   if (token) {
     return (
       <div className="card auth-card">
-        <h2>Welcome to SwiftParcel</h2>
-        <p>You are already signed in as <strong>{role}</strong>.</p>
+        <h2 className="section-title">Welcome back, {customer?.name || 'User'}</h2>
+        <p className="card-subtitle">
+          Signed in with <strong>{role}</strong> access. Choose an action below to continue.
+        </p>
         <div className="auth-quick-actions">
           <button type="button" className="btn btn-primary" onClick={() => navigate('/book')}>
             Book a Parcel
@@ -99,7 +101,14 @@ const LoginPage = () => {
         </button>
       </div>
 
-      <h2>{mode === 'login' ? 'Customer / Agent Login' : 'Create Customer Account'}</h2>
+      <h2 className="section-title">
+        {mode === 'login' ? 'Sign in to SwiftParcel' : 'Create Customer Account'}
+      </h2>
+      <p className="card-subtitle">
+        {mode === 'login'
+          ? 'Access courier bookings, live tracking, and hub operations.'
+          : 'Register as a SwiftParcel customer to start shipping parcels.'}
+      </p>
 
       {error && <div className="alert alert-error">{error}</div>}
 
@@ -118,7 +127,7 @@ const LoginPage = () => {
         )}
 
         <label>
-          Email
+          Email Address
           <input
             type="email"
             value={email}
@@ -141,7 +150,7 @@ const LoginPage = () => {
 
         {mode === 'register' && (
           <label>
-            Phone (optional)
+            Phone Number (optional)
             <input
               type="tel"
               value={phone}
@@ -151,8 +160,8 @@ const LoginPage = () => {
           </label>
         )}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Register'}
+        <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
       </form>
     </div>

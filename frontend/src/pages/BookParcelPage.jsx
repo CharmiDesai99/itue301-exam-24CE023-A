@@ -94,7 +94,10 @@ const BookParcelPage = () => {
 
   return (
     <div className="card form-card">
-      <h2>Book a Parcel</h2>
+      <h2 className="section-title">Book a Parcel</h2>
+      <p className="card-subtitle">
+        Select an operational dispatch hub and get an instant shipping fare estimate.
+      </p>
 
       {error && <div className="alert alert-error">{error}</div>}
       {bookedTrackingId && (
@@ -138,34 +141,43 @@ const BookParcelPage = () => {
           />
         </label>
 
-        <label>
-          Weight (kg) — min 0.1, max 30
-          <input
-            type="number"
-            step="0.1"
-            min="0.1"
-            max="30"
-            value={weightKg}
-            onChange={(e) => setWeightKg(e.target.value)}
-            required
-          />
-        </label>
+        <div className="form-grid-two">
+          <label>
+            Weight (kg) — 0.1 to 30
+            <input
+              type="number"
+              step="0.1"
+              min="0.1"
+              max="30"
+              value={weightKg}
+              onChange={(e) => setWeightKg(e.target.value)}
+              required
+            />
+          </label>
 
-        <label>
-          Service Type
-          <select value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
-            <option value="standard">Standard (1x)</option>
-            <option value="express">Express (1.5x)</option>
-          </select>
-        </label>
-
-        <div className="estimate-box">
-          <span>Estimated Charge:</span>
-          <strong>₹{estimatedCharge}</strong>
+          <label>
+            Service Type
+            <select value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
+              <option value="standard">Standard (1x)</option>
+              <option value="express">Express (1.5x)</option>
+            </select>
+          </label>
         </div>
 
-        <button type="submit" className="btn btn-primary" disabled={submitting || loadingHubs}>
-          {submitting ? 'Booking...' : 'Book Parcel'}
+        <div className="estimate-box">
+          <div className="estimate-label">
+            <span>Estimated Charge</span>
+            <small>Base ₹50 + ₹20/kg ({serviceType === 'express' ? '1.5x Express' : '1x Standard'})</small>
+          </div>
+          <strong className="estimate-amount">₹{estimatedCharge}</strong>
+        </div>
+
+        <button
+          type="submit"
+          className="btn btn-primary btn-block"
+          disabled={submitting || loadingHubs}
+        >
+          {submitting ? 'Booking Parcel...' : 'Confirm & Book Parcel'}
         </button>
       </form>
     </div>

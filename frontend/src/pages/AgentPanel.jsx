@@ -104,7 +104,12 @@ const AgentPanel = () => {
 
   return (
     <div className="page-container">
-      <h2>Agent Operations Panel</h2>
+      <div className="page-header">
+        <div className="page-header-meta">
+          <h2 className="section-title">Agent Operations Panel</h2>
+          <p className="muted">Manage dispatch hub availability and sequential parcel delivery stages.</p>
+        </div>
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-success">{message}</div>}
@@ -112,6 +117,9 @@ const AgentPanel = () => {
       <div className="agent-grid">
         <div className="card">
           <h3>Update Parcel Status</h3>
+          <p className="card-subtitle">
+            Sequential transitions: booked → in-transit → out-for-delivery → delivered
+          </p>
           <form onSubmit={handleStatusUpdate} className="form-stack">
             <label>
               Parcel ID or Tracking ID
@@ -133,7 +141,7 @@ const AgentPanel = () => {
               </select>
             </label>
 
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary btn-block">
               Update Status
             </button>
           </form>
@@ -142,10 +150,12 @@ const AgentPanel = () => {
         <div className="card">
           <div className="hub-header">
             <h3>Hub Management</h3>
-            {cacheHeader && <span className="cache-tag">X-Cache: {cacheHeader}</span>}
-            <button type="button" className="btn btn-outline" onClick={fetchHubs}>
-              Refresh Hubs
-            </button>
+            <div className="hub-header-actions">
+              {cacheHeader && <span className="cache-tag">X-Cache: {cacheHeader}</span>}
+              <button type="button" className="btn btn-outline" onClick={fetchHubs}>
+                Refresh Hubs
+              </button>
+            </div>
           </div>
           <div className="hub-list">
             {hubs.map((hub) => (
