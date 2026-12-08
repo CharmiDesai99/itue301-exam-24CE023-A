@@ -1,0 +1,412 @@
+{
+  "info": {
+    "_postman_id": "24ce023a-5f1c-4a8e-9b10-swiftparcel01",
+    "name": "SwiftParcel API — ITUE301 Set A (24CE023)",
+    "description": "Complete Postman collection for the SwiftParcel Courier Booking & Tracking System backend (/api/v1/).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hubId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parcelId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "Customer registration and login endpoints returning a 1-hour JWT.",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charmi Desai\",\n  \"email\": \"charmi24ce023@charusat.edu.in\",\n  \"password\": \"Password@123\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new customer account. Backend hashes password with bcrypt, always assigns role='customer', and returns HTTP 201 with a JWT. Duplicate email returns HTTP 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.token) {",
+                  "  pm.collectionVariables.set('token', res.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charmi24ce023@charusat.edu.in\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates a customer, agent, or admin using email and password. Returns HTTP 200 with a 1-hour JWT and automatically saves it into {{token}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Hubs",
+      "description": "Dispatch hub retrieval (with 60s node-cache) and operational updates.",
+      "item": [
+        {
+          "name": "Get All Hubs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && Array.isArray(res.data) && res.data.length > 0) {",
+                  "  const opHub = res.data.find(h => h.isOperational) || res.data[0];",
+                  "  pm.collectionVariables.set('hubId', opHub._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hubs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hubs"
+              ]
+            },
+            "description": "Returns all seeded hubs sorted by name. First call returns X-Cache: MISS; repeated calls within 60 seconds return X-Cache: HIT. Automatically saves an operational hub ID into {{hubId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Hub Operational Status (Agent/Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isOperational\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/hubs/{{hubId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "hubs",
+                "{{hubId}}"
+              ]
+            },
+            "description": "Requires agent or admin JWT in {{token}}. Updates hub fields (name, city, pincode, isOperational) and invalidates the node-cache entry."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Parcels",
+      "description": "Parcel booking, customer tracking, cancellation, and agent/admin status management.",
+      "item": [
+        {
+          "name": "Book a Parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('parcelId', res.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Mumbai\",\n  \"weightKg\": 2.5,\n  \"serviceType\": \"express\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parcels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parcels"
+              ]
+            },
+            "description": "Books a parcel from an operational origin hub. Validates input, computes charge on backend ((50 + 20 * weightKg) * 1.5 for express), generates SP trackingId, emits parcel-booked asynchronously, and returns HTTP 201. Automatically stores created parcel _id in {{parcelId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer Parcels (My Parcels)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parcels/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parcels",
+                "my"
+              ]
+            },
+            "description": "Returns all parcels belonging to the authenticated user, sorted newest first with originHubId populated (name and city)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Parcels (Agent/Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parcels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parcels"
+              ]
+            },
+            "description": "Requires agent or admin role. Lists all parcels across customers sorted newest first with populated originHubId and customerId."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Parcel",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parcels/{{parcelId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parcels",
+                "{{parcelId}}",
+                "cancel"
+              ]
+            },
+            "description": "Cancels a parcel owned by the authenticated customer (or admin). Succeeds with HTTP 200 only when current status is 'booked'; returns HTTP 400 otherwise."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Parcel Status (Agent/Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in-transit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/parcels/{{parcelId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "parcels",
+                "{{parcelId}}",
+                "status"
+              ]
+            },
+            "description": "Requires agent or admin role. Enforces sequential status progression: booked -> in-transit -> out-for-delivery -> delivered. Skipped or backward transitions return HTTP 400."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "description": "Backend health verification endpoint.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            },
+            "description": "Returns HTTP 200 confirming the SwiftParcel API service is running."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

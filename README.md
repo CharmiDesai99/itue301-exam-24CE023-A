@@ -1,9 +1,12 @@
 # SwiftParcel — Courier Booking & Tracking System
 
-**Student ID:** 24CE023  
-**University:** CHARUSAT  
+**Student Name:** Charmi Desai  
+**Enrollment Number:** 24CE023  
+**University:** CHARUSAT (CSPIT, Semester 5)  
 **Subject:** ITUE301 — Advanced Web Development Frameworks  
-**Examination Set:** A  
+**Examination Set:** A (Academic Year 2026–27)
+
+SwiftParcel is a full-stack courier booking, hub management, and shipment tracking platform built with React + Vite, Node.js + Express, and MongoDB + Mongoose. Customers can register, log in, estimate parcel charges live, book deliveries from operational dispatch hubs, filter and cancel `booked` shipments, while agents/admins manage hub availability and advance delivery stages sequentially.
 
 ---
 
@@ -130,9 +133,11 @@ Frontend runs on `http://localhost:5173`.
 | 3 | `GET` | `/api/v1/hubs` | Public | Lists all hubs (cached 60s via `node-cache`, returns `X-Cache` header) |
 | 4 | `PATCH` | `/api/v1/hubs/:id` | Agent / Admin | Updates hub details/operational flag & invalidates cache |
 | 5 | `POST` | `/api/v1/parcels` | Authenticated | Books a parcel, computes charge server-side, emits `parcel-booked` |
-| 6 | `GET` | `/api/v1/parcels/my` | Authenticated | Fetches customer's parcels newest-first with populated origin hub |
-| 7 | `PATCH` | `/api/v1/parcels/:id/cancel` | Owner / Admin | Cancels a parcel only if current status is `booked` |
-| 8 | `PATCH` | `/api/v1/parcels/:id/status` | Agent / Admin | Advances parcel status sequentially (`booked` → `in-transit` → `out-for-delivery` → `delivered`) |
+| 6 | `GET` | `/api/v1/parcels` | Agent / Admin | Lists all parcels newest-first with populated origin hub and customer |
+| 7 | `GET` | `/api/v1/parcels/my` | Authenticated | Fetches customer's parcels newest-first with populated origin hub |
+| 8 | `PATCH` | `/api/v1/parcels/:id/cancel` | Owner / Admin | Cancels a parcel only if current status is `booked` |
+| 9 | `PATCH` | `/api/v1/parcels/:id/status` | Agent / Admin | Advances parcel status sequentially (`booked` → `in-transit` → `out-for-delivery` → `delivered`) |
+| 10 | `GET` | `/api/v1/health` | Public | Health check endpoint returning service status |
 
 ---
 
@@ -145,12 +150,12 @@ The SwiftParcel API models domain resources using plural nouns (`/api/v1/hubs`, 
 
 ## Lazy Loading Bundle-Size Comparison (`AgentPanel`)
 
-Measured from `npm run build` (`vite v6.4.6`):
+Measured from `npm.cmd run build` (`vite v6.4.6`):
 
 | Build Mode | Main Entry Chunk Size | Separate `AgentPanel` Chunk | Notes |
 |------------|-----------------------|-----------------------------|-------|
-| Without `React.lazy` (Baseline) | Pending (not separately built) | None (bundled in main) | Baseline build not executed |
-| With `React.lazy` + `Suspense` | `177.61 kB` (gzip `57.83 kB`) | `3.20 kB` (gzip `1.31 kB`) | `dist/assets/AgentPanel-ChCQ7paQ.js` split cleanly (`dist/assets/index-BnLj11Ar.js`) |
+| Without `React.lazy` (Baseline) | Not separately built (unavailable) | None (bundled in main) | Baseline build without code-splitting was not executed |
+| With `React.lazy` + `Suspense` | `179.43 kB` (gzip `58.25 kB`) | `3.65 kB` (gzip `1.44 kB`) | `dist/assets/AgentPanel-BpmplIbN.js` split cleanly (`dist/assets/index-DIKSKj3f.js`) |
 
 ---
 
@@ -168,3 +173,15 @@ Measured locally against `GET /api/v1/hubs` on running Express + MongoDB (`127.0
 ## Scaling Analysis
 
 `node-cache` stores cached hub records inside each individual Node.js process memory, so running multiple backend instances causes cache divergence and stale reads unless replaced with a shared distributed cache such as **Redis**. Similarly, the in-process Node.js `EventEmitter` only dispatches `parcel-booked` events within the same process and cannot distribute background notification jobs across multiple servers; a durable message broker such as **RabbitMQ** (or Kafka/BullMQ) should be used instead. Keeping the Express REST API stateless using JWTs (with no server-side session storage) allows any number of backend instances to sit behind a load balancer and scale horizontally.
+
+---
+
+## Postman Collection Import & Usage
+
+Import `SwiftParcel_Postman_Collection.json` into Postman (`File → Import`):
+
+1. Ensure MongoDB is running, hubs are seeded (`node seed/seedHubs.js`), and the backend is running (`node server.js` on `http://localhost:5000`).
+2. Collection variables included: `baseUrl` (`http://localhost:5000`), `token`, `hubId`, and `parcelId`.
+3. Run **Authentication → Register Customer** or **Login** (auto-populates `{{token}}`).
+4. Run **Hubs → Get All Hubs** twice to inspect `X-Cache: MISS` then `X-Cache: HIT` (auto-populates `{{hubId}}`).
+5. Run **Parcels → Book a Parcel** (auto-populates `{{parcelId}}`), **Get Customer Parcels**, **Cancel Parcel**, and (with an agent/admin token) **Get All Parcels**, **Update Parcel Status**, and **Update Hub Operational Status**.
