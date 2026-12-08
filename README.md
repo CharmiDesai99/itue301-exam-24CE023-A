@@ -161,12 +161,12 @@ Measured from `npm.cmd run build` (`vite v6.4.6`):
 
 ## Hub Cache Timing (`node-cache`, TTL = 60s)
 
-Measured locally against `GET /api/v1/hubs` on running Express + MongoDB (`127.0.0.1:27017`):
-
-| Request | `X-Cache` Header | Observed Response Time | Source |
-|---------|------------------|------------------------|--------|
-| 1st `GET /api/v1/hubs` | `MISS` | `147.52 ms` (server route: `145 ms`) | MongoDB query |
-| 2nd `GET /api/v1/hubs` | `HIT` | `3.90 ms` (server route: `2 ms`) | In-memory `node-cache` |
+| Trial | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) | Notes |
+|-------|----------------------|---------------------|-------|
+| Trial 1 | `147.52 ms` (route: `145 ms`) | `3.90 ms` (route: `2 ms`) | Measured locally against MongoDB (`127.0.0.1:27017`) |
+| Trial 2 | Pending manual Postman run | Pending manual Postman run | — |
+| Trial 3 | Pending manual Postman run | Pending manual Postman run | — |
+| **Average** | Pending 3-trial run | Pending 3-trial run | In-memory cache avoids MongoDB round-trip and BSON parsing |
 
 ---
 
